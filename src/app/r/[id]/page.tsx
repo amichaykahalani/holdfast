@@ -52,32 +52,14 @@ export default async function PublicRequestPage({
     <div className="flex flex-1 flex-col bg-paper">
       <div className="mx-auto w-full max-w-lg flex-1 px-6">
         <header className="flex items-center justify-between border-b border-line py-7">
-          <div className="flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M10 1.5C10 1.5 4.5 5 4.5 10.5C4.5 14.5 7 17.5 10 18.5C13 17.5 15.5 14.5 15.5 10.5C15.5 5 10 1.5 10 1.5Z"
-                stroke="#0b6b54"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-              />
-              <path d="M10 6V13" stroke="#0b6b54" strokeWidth="1.4" strokeLinecap="round" />
-              <path
-                d="M7.5 9L10 6L12.5 9"
-                stroke="#0b6b54"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="flex flex-col leading-tight">
-              <span className="text-[1.0625rem] font-semibold tracking-tight text-ink">
-                Kept
-              </span>
-              <span dir="ltr" className="text-[0.6875rem] text-ink-muted">
-                Your money is{" "}
-                <span className="font-semibold text-accent">Kept</span>.
-              </span>
-            </div>
+          <div className="flex flex-col leading-tight">
+            <span className="text-[1.0625rem] font-semibold tracking-tight text-ink">
+              Kept
+            </span>
+            <span dir="ltr" className="text-[0.6875rem] text-ink-muted">
+              Your money is{" "}
+              <span className="font-semibold text-accent">Kept</span>.
+            </span>
           </div>
           <span className="text-xs text-ink-muted">מאובטח על ידי PayPal</span>
         </header>

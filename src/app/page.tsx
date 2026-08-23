@@ -75,9 +75,10 @@ export default function LandingPage() {
             שאלות נפוצות
           </h2>
           <div className="mt-6 flex flex-col divide-y divide-line border-y border-line">
-            <details className="py-4">
-              <summary className="cursor-pointer font-medium text-ink">
+            <details className="group py-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 font-medium text-ink">
                 מה קורה אם הלקוח לא מגיב?
+                <FaqChevron />
               </summary>
               <p className="mt-2 text-sm text-ink-muted">
                 אם הלקוח לא מאשר את העבודה תוך תקופת הבדיקה שנקבעה (24
@@ -85,18 +86,20 @@ export default function LandingPage() {
                 אין צורך לרדוף אחרי אישור ידני.
               </p>
             </details>
-            <details className="py-4">
-              <summary className="cursor-pointer font-medium text-ink">
+            <details className="group py-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 font-medium text-ink">
                 יש הגבלת סכום לבקשה?
+                <FaqChevron />
               </summary>
               <p className="mt-2 text-sm text-ink-muted">
                 הסכום המינימלי לבקשה הוא ₪20. אין תקרה עליונה — אפשר
                 ליצור בקשות בכל סכום מעל המינימום.
               </p>
             </details>
-            <details className="py-4">
-              <summary className="cursor-pointer font-medium text-ink">
+            <details className="group py-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 font-medium text-ink">
                 מה קורה אם יש בעיה בתשלום מול PayPal?
+                <FaqChevron />
               </summary>
               <p className="mt-2 text-sm text-ink-muted">
                 אם התשלום נכשל, אפשר פשוט לנסות שוב — זה קורה מול PayPal
@@ -104,9 +107,10 @@ export default function LandingPage() {
                 ונבדוק את המקרה לגופו.
               </p>
             </details>
-            <details className="py-4">
-              <summary className="cursor-pointer font-medium text-ink">
+            <details className="group py-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 font-medium text-ink">
                 למה לא פשוט לבקש מקדמה?
+                <FaqChevron />
               </summary>
               <p className="mt-2 text-sm text-ink-muted">
                 מקדמה מגנה רק מפני אי-תשלום, לא מפני מחלוקת על איכות
@@ -123,5 +127,24 @@ export default function LandingPage() {
         <p className="mt-1">תשלומים מאובטחים על ידי PayPal</p>
       </footer>
     </div>
+  );
+}
+
+function FaqChevron() {
+  return (
+    <svg
+      className="h-4 w-4 flex-none text-accent transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M5 7.5L10 12.5L15 7.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

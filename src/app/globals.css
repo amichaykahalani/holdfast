@@ -40,3 +40,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-rubik), Arial, Helvetica, sans-serif;
 }
+
+/* The native <details> disclosure triangle renders as a jarring
+   blue-and-white marker on iOS Safari, out of place next to the app's
+   own icons — hide it everywhere; components add their own affordance. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::marker {
+  display: none;
+}

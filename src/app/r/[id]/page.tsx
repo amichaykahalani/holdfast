@@ -56,7 +56,7 @@ export default async function PublicRequestPage({
             <span className="text-[1.0625rem] font-semibold tracking-tight text-ink">
               Kept
             </span>
-            <span dir="ltr" className="text-[0.6875rem] text-ink-muted">
+            <span dir="ltr" className="whitespace-nowrap text-[0.6875rem] text-ink-muted">
               Your money is{" "}
               <span className="font-semibold text-accent">Kept</span>.
             </span>

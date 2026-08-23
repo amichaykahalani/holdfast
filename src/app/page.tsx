@@ -24,7 +24,7 @@ export default function LandingPage() {
       </header>
 
       <main className="mx-auto flex max-w-3xl flex-1 flex-col justify-center px-6 py-20 text-center">
-        <p dir="ltr" className="text-lg text-ink-muted">
+        <p dir="ltr" className="whitespace-nowrap text-lg text-ink-muted">
           Your money is <span className="font-semibold text-accent">Kept</span>.
         </p>
         <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-ink sm:text-5xl">

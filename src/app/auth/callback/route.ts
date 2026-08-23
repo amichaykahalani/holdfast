@@ -16,7 +16,12 @@ export async function GET(request: Request) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
     }
+    // Most commonly a missing/mismatched PKCE code_verifier cookie — e.g.
+    // the confirmation link was opened in an in-app browser (Mail, etc.)
+    // that doesn't share cookies with the browser the user signed up in.
+    // The account itself was already created; only the auto-login fails.
+    console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(`${origin}/login?error=confirm_failed`);
 }

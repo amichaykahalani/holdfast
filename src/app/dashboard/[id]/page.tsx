@@ -38,21 +38,21 @@ export default async function RequestDetailPage({
         <p className="mt-3 text-sm text-ink-muted">{request.description}</p>
       )}
 
-      <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm font-mono tabular-nums">
-        <dt className="font-sans text-ink-muted">סכום</dt>
+      <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm font-sans tabular-nums">
+        <dt className="text-ink-muted">סכום</dt>
         <dd className="font-medium text-ink">
           {formatCents(request.amount_cents, request.currency)}
         </dd>
-        <dt className="font-sans text-ink-muted">עמלת פלטפורמה</dt>
+        <dt className="text-ink-muted">עמלת פלטפורמה</dt>
         <dd className="font-medium text-ink">
           {formatCents(feeCents, request.currency)}
         </dd>
-        <dt className="font-sans text-ink-muted">תקבלו</dt>
+        <dt className="text-ink-muted">תקבלו</dt>
         <dd className="font-medium text-ink">
           {formatCents(request.amount_cents - feeCents, request.currency)}
         </dd>
-        <dt className="font-sans text-ink-muted">תקופת בדיקה</dt>
-        <dd className="font-sans font-medium text-ink">
+        <dt className="text-ink-muted">תקופת בדיקה</dt>
+        <dd className="font-medium text-ink">
           {request.review_window_hours} שעות
         </dd>
       </dl>

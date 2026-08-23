@@ -51,7 +51,7 @@ export default async function DashboardPage() {
             >
               <div>
                 <p className="font-medium text-ink">{request.title}</p>
-                <p className="font-mono text-sm tabular-nums text-ink-muted">
+                <p className="font-sans text-sm font-medium tabular-nums text-ink-muted">
                   {formatCents(request.amount_cents, request.currency)}
                 </p>
               </div>

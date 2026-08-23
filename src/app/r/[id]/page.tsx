@@ -99,7 +99,7 @@ export default async function PublicRequestPage({
               </p>
               <StatusChip status={request.status} />
             </div>
-            <div className="mt-2 font-mono text-[2.5rem] font-medium leading-none tracking-tight tabular-nums text-ink">
+            <div className="mt-2 font-sans text-[2.5rem] font-medium leading-none tracking-tight tabular-nums text-ink">
               {formatCents(request.amount_cents, request.currency)}
             </div>
 

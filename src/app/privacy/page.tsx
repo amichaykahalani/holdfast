@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { BackLink } from "@/components/back-link";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
@@ -10,13 +11,14 @@ export default function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col bg-paper">
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-2xl items-center px-6 py-4">
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
           <Link
             href="/"
             className="text-lg font-semibold tracking-tight text-ink"
           >
             Kept
           </Link>
+          <BackLink />
         </div>
       </header>
 

@@ -11,6 +11,10 @@ const MESSAGE_MAP: Record<string, string> = {
   "Unable to validate email address: invalid format":
     "כתובת האימייל אינה תקינה.",
   "Email rate limit exceeded": "יותר מדי בקשות. נסו שוב בעוד כמה דקות.",
+  "For security purposes, you can only request this after":
+    "מטעמי אבטחה אפשר לבקש שוב רק אחרי כמה שניות. נסו שוב בעוד רגע.",
+  "New password should be different from the old password":
+    "הסיסמה החדשה חייבת להיות שונה מהסיסמה הקודמת.",
 };
 
 export function translateAuthError(message: string): string {

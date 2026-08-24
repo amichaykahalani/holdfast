@@ -8,14 +8,22 @@ import { translateAuthError } from "@/lib/auth-errors";
 
 const CONFIRM_FAILED_MESSAGE =
   "הקישור לאימות לא הצליח לחבר אותך אוטומטית — ייתכן שהוא נפתח באפליקציה אחרת (כמו אפליקציית המייל) ולא בדפדפן. החשבון שלך כנראה נוצר בהצלחה — פשוט התחבר/י כאן עם האימייל והסיסמה שהזנת בהרשמה.";
+const RESET_SUCCESS_MESSAGE = "הסיסמה עודכנה בהצלחה — אפשר להתחבר עכשיו.";
 
-function ConfirmFailedNotice() {
+function LoginNotice() {
   const searchParams = useSearchParams();
-  if (searchParams.get("error") !== "confirm_failed") return null;
+  const message =
+    searchParams.get("error") === "confirm_failed"
+      ? CONFIRM_FAILED_MESSAGE
+      : searchParams.get("reset") === "success"
+        ? RESET_SUCCESS_MESSAGE
+        : null;
+
+  if (!message) return null;
 
   return (
     <p className="mt-4 rounded-lg bg-accent-tint px-4 py-3 text-sm text-accent">
-      {CONFIRM_FAILED_MESSAGE}
+      {message}
     </p>
   );
 }
@@ -54,7 +62,7 @@ export default function LoginPage() {
       <h1 className="text-2xl font-semibold text-ink">התחברות</h1>
 
       <Suspense fallback={null}>
-        <ConfirmFailedNotice />
+        <LoginNotice />
       </Suspense>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
@@ -78,6 +86,13 @@ export default function LoginPage() {
             className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
           />
         </label>
+
+        <Link
+          href="/reset-password"
+          className="self-end text-xs text-accent hover:text-accent-hover"
+        >
+          שכחתי סיסמה
+        </Link>
 
         {error && <p className="text-sm text-clay">{error}</p>}
 

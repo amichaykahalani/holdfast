@@ -17,11 +17,17 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}${next}`);
     }
     // Most commonly a missing/mismatched PKCE code_verifier cookie — e.g.
-    // the confirmation link was opened in an in-app browser (Mail, etc.)
-    // that doesn't share cookies with the browser the user signed up in.
-    // The account itself was already created; only the auto-login fails.
+    // the link was opened in an in-app browser (Mail, etc.) that doesn't
+    // share cookies with the browser the user started the flow in.
     console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=confirm_failed`);
+  // Signup confirmation failing still leaves the account created (only
+  // auto-login fails), so /login's message reassures rather than alarms.
+  // A failed/expired recovery link is a genuinely different situation —
+  // send it back to request a new one instead.
+  const failureUrl = next.startsWith("/reset-password")
+    ? "/reset-password?error=link_failed"
+    : "/login?error=confirm_failed";
+  return NextResponse.redirect(`${origin}${failureUrl}`);
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentFreelancer, getCurrentUser } from "@/lib/session";
 import { Logo } from "@/components/logo";
 import { AppNav } from "@/components/app-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -7,18 +7,10 @@ import { SiteFooter } from "@/components/site-footer";
 // Frame for every signed-in freelancer page (dashboard + settings): a dark
 // sidebar on desktop, a compact top bar on phones.
 export async function AppShell({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: freelancer } = user
-    ? await supabase
-        .from("freelancers")
-        .select("paypal_email")
-        .eq("id", user.id)
-        .single()
-    : { data: null };
+  const [user, freelancer] = await Promise.all([
+    getCurrentUser(),
+    getCurrentFreelancer(),
+  ]);
 
   const newRequestHref = freelancer?.paypal_email
     ? "/dashboard/new"

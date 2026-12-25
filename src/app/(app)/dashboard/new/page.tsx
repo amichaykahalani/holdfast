@@ -1,19 +1,10 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentFreelancer } from "@/lib/session";
 import { NewRequestForm } from "./new-request-form";
 import { primaryButton } from "@/lib/ui";
 
 export default async function NewRequestPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: freelancer } = await supabase
-    .from("freelancers")
-    .select("paypal_email")
-    .eq("id", user!.id)
-    .single();
+  const freelancer = await getCurrentFreelancer();
 
   if (!freelancer?.paypal_email) {
     return (

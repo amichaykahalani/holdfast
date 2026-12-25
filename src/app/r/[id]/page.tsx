@@ -23,24 +23,20 @@ export default async function PublicRequestPage({
   const { data: request } = await admin
     .from("payment_requests")
     .select(
-      "id, freelancer_id, title, description, amount_cents, currency, review_window_hours, status, submission_note, submitted_at, review_deadline, dispute_reason",
+      // Embedded via the freelancer_id foreign key, so the request and the
+      // name come back in one round trip. Only the display name is selected
+      // — never the freelancer's email or payout details.
+      "id, title, description, amount_cents, currency, review_window_hours, status, submission_note, submitted_at, review_deadline, dispute_reason, freelancer:freelancers(name)",
     )
     .eq("id", id)
-    .maybeSingle<PublicRequest & { freelancer_id: string }>();
+    .maybeSingle<PublicRequest & { freelancer: { name: string | null } | null }>();
 
   if (!request) notFound();
-
-  // Only the freelancer's display name is shown to the client — never
-  // their email or payout details.
-  const { data: freelancer } = await admin
-    .from("freelancers")
-    .select("name")
-    .eq("id", request.freelancer_id)
-    .maybeSingle<{ name: string | null }>();
+  const { freelancer, ...publicRequest } = request;
 
   return (
     <PublicRequestView
-      request={request}
+      request={publicRequest}
       freelancerName={freelancer?.name?.trim() || null}
       paypalPending={Boolean(paypalPending)}
       checkoutAction={startCheckout.bind(null, request.id)}

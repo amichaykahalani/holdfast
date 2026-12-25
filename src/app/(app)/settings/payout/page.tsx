@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentFreelancer } from "@/lib/session";
 import { inputClass, labelClass, primaryButton } from "@/lib/ui";
 
 export default async function PayoutSettingsPage({
@@ -7,16 +7,7 @@ export default async function PayoutSettingsPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: freelancer } = await supabase
-    .from("freelancers")
-    .select("paypal_email")
-    .eq("id", user!.id)
-    .single();
+  const freelancer = await getCurrentFreelancer();
 
   return (
     <div className="mx-auto max-w-lg">

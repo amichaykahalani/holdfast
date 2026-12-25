@@ -9,13 +9,13 @@ const VARIANT_BY_STATUS: Partial<Record<PaymentRequestStatus, ChipVariant>> = {
 };
 
 const CHIP_STYLES: Record<ChipVariant, string> = {
-  neutral: "bg-accent-tint text-accent ring-1 ring-inset ring-accent-tint-line",
+  neutral: "bg-lime-tint text-night ring-1 ring-inset ring-accent-tint-line",
   amber: "bg-amber-tint text-amber",
   clay: "bg-clay-tint text-clay",
 };
 
 const DOT_STYLES: Record<ChipVariant, string> = {
-  neutral: "bg-accent",
+  neutral: "bg-night",
   amber: "bg-amber animate-pulse motion-reduce:animate-none",
   clay: "bg-clay",
 };

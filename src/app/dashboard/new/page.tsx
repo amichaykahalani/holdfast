@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NewRequestForm } from "./new-request-form";
+import { primaryButton } from "@/lib/ui";
 
 export default async function NewRequestPage() {
   const supabase = await createClient();
@@ -16,8 +17,8 @@ export default async function NewRequestPage() {
 
   if (!freelancer?.paypal_email) {
     return (
-      <div className="mx-auto max-w-lg text-center">
-        <h1 className="text-xl font-semibold text-ink">
+      <div className="mx-auto max-w-lg rounded-[1.75rem] bg-white p-8 text-center">
+        <h1 className="text-xl font-extrabold text-ink">
           יש להוסיף אימייל תשלום ב-PayPal קודם
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
@@ -26,7 +27,7 @@ export default async function NewRequestPage() {
         </p>
         <Link
           href="/settings/payout"
-          className="mt-6 inline-block rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-hover"
+          className={`${primaryButton} mt-6`}
         >
           הוספת אימייל תשלום
         </Link>
@@ -36,7 +37,9 @@ export default async function NewRequestPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-xl font-semibold text-ink">בקשת תשלום חדשה</h1>
+      <h1 className="text-[1.75rem] font-extrabold tracking-tight text-ink sm:text-3xl">
+        קישור תשלום חדש
+      </h1>
       <NewRequestForm />
     </div>
   );

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Logo } from "@/components/logo";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/back-link";
 import { SiteFooter } from "@/components/site-footer";
@@ -9,37 +9,31 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="flex flex-1 flex-col bg-paper">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
-          <Link
-            href="/"
-            className="text-lg font-semibold tracking-tight text-ink"
-          >
-            Kept
-          </Link>
-          <BackLink />
-        </div>
+    <div className="flex flex-1 flex-col">
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 sm:px-8">
+        <Logo />
+        <BackLink />
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+        <h1 className="text-[2rem] font-extrabold tracking-tight text-ink sm:text-4xl">
           תנאי שימוש
         </h1>
         <p className="mt-2 text-sm text-ink-faint">
-          עודכן לאחרונה: 19 באוגוסט 2026
+          עודכן לאחרונה: 15 באוקטובר 2026
         </p>
 
-        <div className="mt-8 flex flex-col gap-6 text-[0.9375rem] leading-relaxed text-ink-muted">
+        <div className="mt-6 flex flex-col gap-7 rounded-[1.75rem] bg-white p-6 text-[0.9375rem] leading-relaxed text-ink-muted sm:p-10 [&_h2]:text-lg [&_h2]:font-bold">
           <section>
             <h2 className="mb-2 text-base font-semibold text-ink">
               מה זה Kept
             </h2>
             <p>
               Kept הוא שירות שמחבר בין פרילנסרים ללקוחות שלהם, ומחזיק
-              תשלומים בנאמנות עד לאישור העבודה. את התשלומים בפועל מעבד
-              PayPal — אנחנו לעולם לא נוגעים בכסף בעצמנו ולא שומרים פרטי
-              תשלום.
+              תשלומים בנאמנות עד לאישור העבודה. התשלום של הלקוח נקלט בחשבון
+              העסקי של Kept ב-PayPal, מוחזק שם עד אישור העבודה או סיום
+              תקופת הבדיקה, ומשוחרר משם לפרילנסר. סליקת הכרטיס מתבצעת על
+              ידי PayPal — Kept לא שומרת פרטי כרטיס אשראי.
             </p>
           </section>
 
@@ -57,7 +51,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="mb-2 text-base font-semibold text-ink">
-              עמלת פלטפורמה
+              עמלות
             </h2>
             <p>
               Kept גובה עמלה של 1% מסכום הבקשה, עם מינימום שמשתנה לפי
@@ -67,9 +61,24 @@ export default function TermsPage() {
               מינימלי לבקשה: ₪20.
             </p>
             <p className="mt-3">
-              בנוסף לעמלת הפלטפורמה, ייתכן ו-PayPal גובה עמלת עיבוד משלה
-              על התשלום — זו עמלה של PayPal עצמה, לא של Kept, ותלויה
-              בתנאים שלהם.
+              בנוסף לעמלת Kept, PayPal גובה עמלת סליקה על התשלום של הלקוח.
+              גם עמלה זו מנוכה מהסכום שהפרילנסר מקבל, לפי הסכום ש-PayPal
+              גבתה בפועל. זו עמלה של PayPal עצמה, לא של Kept, והגובה שלה
+              נקבע לפי התנאים של PayPal. בזמן יצירת בקשה מוצגת לפרילנסר
+              הערכה של הסכום שיקבל — ההערכה אינה מחייבת. את עמלת ההעברה
+              של PayPal על שליחת הכסף לפרילנסר Kept משלמת כיום בעצמה, והיא
+              לא מנוכה מהפרילנסר.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-2 text-base font-semibold text-ink">
+              סכומי בקשה
+            </h2>
+            <p>
+              הסכום המינימלי לבקשה הוא ₪20. בשלב הנוכחי של השירות הסכום
+              המקסימלי לבקשה הוא ₪5,000. אנחנו עשויים לשנות את התקרה בהמשך —
+              שינוי כזה יחול רק על בקשות חדשות.
             </p>
           </section>
 
@@ -84,6 +93,32 @@ export default function TermsPage() {
               יכולים להציג את הצד שלהם לפני קבלת החלטה. אין כרגע תהליך
               אוטומטי לפתרון מחלוקות — כל מקרה נבדק לגופו. אנחנו עובדים על
               שיפור התהליך הזה ככל שהשירות גדל.
+            </p>
+            <p className="mt-3">
+              כספים שבמחלוקת נשארים מוקפאים עד להחלטה. ההחלטה אם לשחרר את
+              הכסף לפרילנסר או להחזיר אותו ללקוח מתקבלת על ידי Kept אחרי
+              בדיקה ידנית של המקרה, על סמך מה שהצדדים הציגו ורישומי
+              המערכת.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-2 text-base font-semibold text-ink">
+              החזרי תשלום (Chargebacks)
+            </h2>
+            <p>
+              לפעמים לקוח פותח מחלוקת או מבקש החזר תשלום ישירות מול PayPal
+              או מול חברת האשראי שלו, גם אחרי שהכסף כבר שוחרר. אם PayPal או
+              גורם סולק אחר מנכים מ-Kept כסף בגלל מחלוקת או החזר תשלום על
+              עבודה של פרילנסר, הפרילנסר מתחייב להחזיר ל-Kept את הסכום
+              שנוכה. Kept רשאית לקזז את הסכום הזה מתשלומים עתידיים
+              לפרילנסר.
+            </p>
+            <p className="mt-3">
+              הפרילנסר והלקוח מסכימים שהרישומים במערכת של Kept — ובהם
+              הגשת העבודה, אישור הלקוח, והמועדים שלהם — ישמשו כראיה
+              למה שקרה בעסקה, כולל במחלוקת מול PayPal או מול חברת
+              האשראי.
             </p>
           </section>
 
@@ -123,6 +158,27 @@ export default function TermsPage() {
 
           <section>
             <h2 className="mb-2 text-base font-semibold text-ink">
+              פרטי המפעיל
+            </h2>
+            <p>
+              השירות מופעל על ידי [שם מלא / שם העסק], עוסק מספר [מספר
+              עוסק], [כתובת]. ליצירת קשר: [אימייל ליצירת קשר].
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-2 text-base font-semibold text-ink">
+              דין חל וסמכות שיפוט
+            </h2>
+            <p>
+              על תנאים אלו ועל השימוש בשירות חלים חוקי מדינת ישראל.
+              הסמכות הבלעדית בכל עניין הנוגע לתנאים או לשירות נתונה לבתי
+              המשפט המוסמכים בעיר [עיר], ישראל.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-2 text-base font-semibold text-ink">
               יצירת קשר
             </h2>
             <p>
@@ -130,7 +186,7 @@ export default function TermsPage() {
               <a
                 href="mailto:support@kept.co.il"
                 dir="ltr"
-                className="text-accent underline decoration-line underline-offset-2 hover:text-accent-hover"
+                className="font-semibold text-ink underline decoration-lime decoration-2 underline-offset-4 hover:decoration-ink"
               >
                 support@kept.co.il
               </a>
@@ -140,7 +196,7 @@ export default function TermsPage() {
         </div>
       </main>
 
-      <footer className="border-t border-line px-6 py-6 text-center text-xs text-ink-faint">
+      <footer className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 text-center text-xs text-ink-faint">
         <SiteFooter />
       </footer>
     </div>

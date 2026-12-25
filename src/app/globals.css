@@ -17,26 +17,36 @@
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo,
     Consolas, monospace;
 
-  /* Kept's app-wide palette — warm-neutral paper + a deep teal, signaling
-     security and trust, as the one bold accent. Amber/clay are semantic,
-     used only for status chips. */
-  --color-paper: #f6f8f6;
-  --color-ink: #12211d;
-  --color-ink-muted: #57685f;
-  --color-ink-faint: #8a9891;
-  --color-line: #dde5e0;
-  --color-accent: #0b6b54;
-  --color-accent-hover: #095940;
-  --color-accent-tint: #e3eee8;
-  --color-accent-tint-line: #bcd6c9;
-  --color-amber: #92661c;
-  --color-amber-tint: #f5ecdc;
-  --color-clay: #93472e;
-  --color-clay-tint: #f6e7e2;
+  /* Kept's app-wide palette — a soft sage "paper", deep night-green ink,
+     and one bright lime used only on dark surfaces (the held-amount card,
+     the client pay page, primary buttons on dark). Lime is never used as
+     text on a light background: it doesn't have the contrast for it.
+     Amber/clay are semantic, used only for status. */
+  --color-paper: #eff3ec;
+  --color-ink: #0b1f17;
+  --color-ink-muted: #4b5c53;
+  --color-ink-faint: #7f8d85;
+  --color-line: #dfe6dc;
+  --color-night: #0b1f17;
+  --color-night-soft: #15302a;
+  --color-night-line: #2a443a;
+  --color-night-muted: #a7b8ae;
+  --color-lime: #c9f560;
+  --color-lime-hover: #b8ea42;
+  --color-lime-tint: #eef8d4;
+  /* "accent" = the action color on light surfaces (buttons, links). */
+  --color-accent: #0b1f17;
+  --color-accent-hover: #1d3a30;
+  --color-accent-tint: #eef8d4;
+  --color-accent-tint-line: #d6eea0;
+  --color-amber: #8a5a10;
+  --color-amber-tint: #fbefd9;
+  --color-clay: #a3412a;
+  --color-clay-tint: #fbe6e0;
 }
 
 body {
-  background: var(--background);
+  background: var(--color-paper);
   color: var(--foreground);
   font-family: var(--font-rubik), Arial, Helvetica, sans-serif;
 }

@@ -1,19 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { primaryButton } from "@/lib/ui";
 
 export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       {/* dir="ltr": a URL is inherently left-to-right content — without
           this it sits oddly inside the page's RTL context. */}
       <input
         readOnly
         dir="ltr"
         value={url}
-        className="flex-1 rounded-lg border border-line bg-accent-tint/40 px-3 py-2 text-start text-sm text-ink"
+        className="min-w-0 flex-1 rounded-2xl border border-line bg-paper px-4 py-3 text-start text-base text-ink sm:text-sm"
         onFocus={(e) => e.target.select()}
       />
       <button
@@ -23,9 +24,9 @@ export function CopyLink({ url }: { url: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
+        className={primaryButton}
       >
-        {copied ? "הועתק" : "העתקה"}
+        {copied ? "הועתק ✓" : "העתקת הקישור"}
       </button>
     </div>
   );

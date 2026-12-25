@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { translateAuthError } from "@/lib/auth-errors";
+import { AuthShell } from "@/components/auth-shell";
+import { inputClass, labelClass, primaryButton, textLink } from "@/lib/ui";
 
 type SessionStatus = "checking" | "ready" | "invalid";
 
@@ -46,16 +48,16 @@ export default function ResetPasswordConfirmPage() {
 
   if (status === "checking") {
     return (
-      <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20 text-center">
+      <AuthShell center>
         <p className="text-sm text-ink-muted">בודקים את הקישור…</p>
-      </main>
+      </AuthShell>
     );
   }
 
   if (status === "invalid") {
     return (
-      <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20 text-center">
-        <h1 className="text-2xl font-semibold text-ink">
+      <AuthShell center>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">
           הקישור אינו תקין
         </h1>
         <p className="mt-3 text-sm text-ink-muted">
@@ -63,20 +65,20 @@ export default function ResetPasswordConfirmPage() {
         </p>
         <Link
           href="/reset-password"
-          className="mt-6 text-sm text-accent hover:text-accent-hover"
+          className={`${textLink} mt-6 inline-block text-sm`}
         >
           בקשת קישור חדש
         </Link>
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20">
-      <h1 className="text-2xl font-semibold text-ink">בחירת סיסמה חדשה</h1>
+    <AuthShell>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">בחירת סיסמה חדשה</h1>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm text-ink">
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+        <label className={labelClass}>
           סיסמה חדשה
           <input
             type="password"
@@ -84,20 +86,24 @@ export default function ResetPasswordConfirmPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
 
-        {error && <p className="text-sm text-clay">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-clay">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+          className={`${primaryButton} mt-2 w-full`}
         >
           {loading ? "מעדכן…" : "עדכון סיסמה"}
         </button>
       </form>
-    </main>
+    </AuthShell>
   );
 }

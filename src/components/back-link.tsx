@@ -21,7 +21,7 @@ export function BackLink() {
     <button
       type="button"
       onClick={handleBack}
-      className="flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
+      className="flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-medium text-ink-muted ring-1 ring-inset ring-line hover:text-ink"
     >
       <span aria-hidden="true">→</span>
       חזרה

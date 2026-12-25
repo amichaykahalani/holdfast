@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { translateAuthError } from "@/lib/auth-errors";
+import { AuthShell } from "@/components/auth-shell";
+import { inputClass, labelClass, primaryButton, textLink } from "@/lib/ui";
 
 const CONFIRM_FAILED_MESSAGE =
   "הקישור לאימות לא הצליח לחבר אותך אוטומטית — ייתכן שהוא נפתח באפליקציה אחרת (כמו אפליקציית המייל) ולא בדפדפן. החשבון שלך כנראה נוצר בהצלחה — פשוט התחבר/י כאן עם האימייל והסיסמה שהזנת בהרשמה.";
@@ -22,7 +24,7 @@ function LoginNotice() {
   if (!message) return null;
 
   return (
-    <p className="mt-4 rounded-lg bg-accent-tint px-4 py-3 text-sm text-accent">
+    <p className="mt-4 rounded-2xl bg-lime-tint px-4 py-3 text-sm text-night">
       {message}
     </p>
   );
@@ -58,48 +60,52 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20">
-      <h1 className="text-2xl font-semibold text-ink">התחברות</h1>
+    <AuthShell>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">התחברות</h1>
 
       <Suspense fallback={null}>
         <LoginNotice />
       </Suspense>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm text-ink">
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+        <label className={labelClass}>
           אימייל
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-ink">
+        <label className={labelClass}>
           סיסמה
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
 
         <Link
           href="/reset-password"
-          className="self-end text-xs text-accent hover:text-accent-hover"
+          className="-mt-1 self-end text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
         >
           שכחתי סיסמה
         </Link>
 
-        {error && <p className="text-sm text-clay">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-clay">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+          className={`${primaryButton} mt-2 w-full`}
         >
           {loading ? "מתחבר…" : "התחברות"}
         </button>
@@ -107,10 +113,10 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-ink-muted">
         עדיין אין לכם חשבון?{" "}
-        <Link href="/signup" className="text-accent hover:text-accent-hover">
+        <Link href="/signup" className={textLink}>
           הרשמה
         </Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

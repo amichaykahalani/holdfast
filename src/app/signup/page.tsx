@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { translateAuthError } from "@/lib/auth-errors";
+import { AuthShell } from "@/components/auth-shell";
+import { inputClass, labelClass, primaryButton, textLink } from "@/lib/ui";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -49,45 +51,45 @@ export default function SignupPage() {
 
   if (confirmSent) {
     return (
-      <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20 text-center">
-        <h1 className="text-2xl font-semibold text-ink">בדקו את האימייל</h1>
+      <AuthShell center>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">בדקו את האימייל</h1>
         <p className="mt-3 text-sm text-ink-muted">
           שלחנו קישור אישור לכתובת {email}. יש ללחוץ עליו כדי להפעיל את
           החשבון, ואז להתחבר.
         </p>
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center px-6 py-20">
-      <h1 className="text-2xl font-semibold text-ink">יצירת חשבון</h1>
+    <AuthShell>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">יצירת חשבון</h1>
       <p className="mt-1 text-sm text-ink-muted">
         לפרילנסרים בלבד — לקוחות לא צריכים חשבון.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm text-ink">
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+        <label className={labelClass}>
           שם
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-ink">
+        <label className={labelClass}>
           אימייל
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-ink">
+        <label className={labelClass}>
           סיסמה
           <input
             type="password"
@@ -95,16 +97,20 @@ export default function SignupPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-line px-3 py-2 focus:border-accent focus:outline-none"
+            className={inputClass}
           />
         </label>
 
-        {error && <p className="text-sm text-clay">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-clay">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+          className={`${primaryButton} mt-2 w-full`}
         >
           {loading ? "יוצר חשבון…" : "הרשמה"}
         </button>
@@ -112,10 +118,10 @@ export default function SignupPage() {
 
       <p className="mt-6 text-center text-sm text-ink-muted">
         כבר יש לכם חשבון?{" "}
-        <Link href="/login" className="text-accent hover:text-accent-hover">
+        <Link href="/login" className={textLink}>
           התחברות
         </Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

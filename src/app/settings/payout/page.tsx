@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { inputClass, labelClass, primaryButton } from "@/lib/ui";
 
 export default async function PayoutSettingsPage({
   searchParams,
@@ -18,9 +19,11 @@ export default async function PayoutSettingsPage({
     .single();
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
-      <h1 className="text-xl font-semibold text-ink">אימייל תשלום</h1>
-      <p className="mt-2 text-sm text-ink-muted">
+    <div className="mx-auto max-w-lg">
+      <h1 className="text-[1.75rem] font-extrabold tracking-tight text-ink sm:text-3xl">
+        אימייל תשלום
+      </h1>
+      <p className="mt-2 text-[0.9375rem] text-ink-muted">
         כספים ששוחררו יישלחו לאימייל הזה דרך PayPal Payouts. הוא לא חייב
         להיות כבר משויך לחשבון PayPal קיים — אם לא, למקבל/ת יש 30 יום
         להירשם ולקבל את התשלום.
@@ -29,9 +32,9 @@ export default async function PayoutSettingsPage({
       <form
         action="/api/settings/payout"
         method="POST"
-        className="mt-6 flex flex-col gap-3"
+        className="mt-6 flex flex-col gap-4 rounded-[1.75rem] bg-white p-6 sm:p-7"
       >
-        <label className="flex flex-col gap-1 text-sm text-ink">
+        <label className={labelClass}>
           אימייל PayPal
           <input
             name="paypal_email"
@@ -40,13 +43,17 @@ export default async function PayoutSettingsPage({
             required
             defaultValue={freelancer?.paypal_email ?? ""}
             placeholder="you@example.com"
-            className="rounded-lg border border-line px-3 py-2 text-end focus:border-accent focus:outline-none"
+            className={`${inputClass} text-end`}
           />
         </label>
-        {error && <p className="text-sm text-clay">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-clay">
+            {error}
+          </p>
+        )}
         <button
           type="submit"
-          className="mt-2 self-start rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
+          className={`${primaryButton} w-full sm:w-auto sm:self-start`}
         >
           שמירה
         </button>

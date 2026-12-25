@@ -6,14 +6,14 @@ export function SiteFooter() {
       Kept ·{" "}
       <Link
         href="/terms"
-        className="underline decoration-line underline-offset-2 hover:text-ink-muted"
+        className="underline decoration-line underline-offset-4 hover:text-ink-muted"
       >
         תנאי שימוש
       </Link>{" "}
       ·{" "}
       <Link
         href="/privacy"
-        className="underline decoration-line underline-offset-2 hover:text-ink-muted"
+        className="underline decoration-line underline-offset-4 hover:text-ink-muted"
       >
         מדיניות פרטיות
       </Link>

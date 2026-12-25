@@ -81,9 +81,9 @@ export function CountdownTimer({
         </div>
         {/* flex (not a plain block width) so the fill's main-start
             alignment is direction-aware under dir="rtl" for free. */}
-        <div className="flex h-1 overflow-hidden rounded-full bg-line">
+        <div className="flex h-2 overflow-hidden rounded-full bg-paper">
           <div
-            className="h-full rounded-full bg-amber"
+            className="h-full rounded-full bg-lime"
             style={{ width: `${elapsedFraction * 100}%` }}
           />
         </div>

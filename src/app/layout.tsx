@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Rubik, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -30,6 +30,16 @@ export const metadata: Metadata = {
     locale: "he_IL",
     type: "website",
   },
+};
+
+// viewportFit "cover" lets the page draw under the iPhone notch / home
+// indicator, and makes env(safe-area-inset-*) report real values — used to
+// keep the fixed bottom button clear of the home indicator.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#eff3ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { limeButton, primaryButton } from "@/lib/ui";
 
 export interface ActionState {
   error: string | null;
@@ -22,10 +23,12 @@ export function ActionButton({
   action,
   label,
   pendingLabel,
+  tone = "light",
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   label: string;
   pendingLabel: string;
+  tone?: "light" | "dark";
 }) {
   const [state, formAction, isPending] = useActionState(
     action,
@@ -37,11 +40,18 @@ export function ActionButton({
       <button
         type="submit"
         disabled={isPending}
-        className="mt-5 w-full rounded-lg bg-accent px-4 py-3 text-[0.9375rem] font-semibold tracking-tight text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+        className={`${tone === "dark" ? limeButton : primaryButton} w-full`}
       >
         {isPending ? pendingLabel : label}
       </button>
-      {state.error && <p className="mt-2 text-sm text-clay">{state.error}</p>}
+      {state.error && (
+        <p
+          role="alert"
+          className={`mt-3 text-sm ${tone === "dark" ? "rounded-2xl bg-clay-tint px-4 py-3 text-clay" : "text-clay"}`}
+        >
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

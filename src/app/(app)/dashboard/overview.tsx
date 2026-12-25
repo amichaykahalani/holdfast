@@ -48,7 +48,7 @@ export function DashboardOverview({
         {/* Wrapper carries the visibility: putting "hidden" on the link
             itself would fight primaryButton's own display class. */}
         <div className="hidden lg:block">
-          <Link href={newRequestHref} className={primaryButton}>
+          <Link href={newRequestHref} prefetch className={primaryButton}>
             + קישור תשלום חדש
           </Link>
         </div>
@@ -95,6 +95,7 @@ export function DashboardOverview({
               <li key={request.id}>
                 <Link
                   href={`/dashboard/${request.id}`}
+                  prefetch
                   className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5 rounded-[1.75rem] bg-white p-6 transition-colors hover:bg-lime-tint lg:grid-cols-[2fr_1fr_2fr] lg:rounded-none lg:bg-transparent lg:px-1 lg:py-5 lg:hover:bg-paper"
                 >
                   <span className="min-w-0 break-words font-bold text-ink">
@@ -119,7 +120,7 @@ export function DashboardOverview({
 
       {/* Phones: the main action lives at the bottom, within thumb reach. */}
       <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-paper via-paper/95 to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 lg:hidden">
-        <Link href={newRequestHref} className={`${primaryButton} w-full`}>
+        <Link href={newRequestHref} prefetch className={`${primaryButton} w-full`}>
           + קישור תשלום חדש
         </Link>
       </div>

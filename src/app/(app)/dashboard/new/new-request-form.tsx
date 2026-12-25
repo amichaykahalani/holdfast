@@ -63,6 +63,8 @@ export function NewRequestForm() {
         return;
       }
       router.push(`/dashboard/${data.id}`);
+      // Drop the prefetched dashboard list so the new request appears on it.
+      router.refresh();
     } catch {
       setError("משהו השתבש.");
       setSubmitting(false);

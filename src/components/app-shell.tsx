@@ -32,7 +32,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar. In RTL, the first flex child sits on the right. */}
       <aside className="hidden w-60 flex-none flex-col bg-night px-5 py-8 lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <div className="px-4">
-          <Logo href="/dashboard" tone="lime" />
+          <Logo href="/dashboard" tone="lime" prefetch />
         </div>
         <nav aria-label="ניווט ראשי">
           <AppNav newRequestHref={newRequestHref} />
@@ -47,10 +47,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Phone / tablet top bar. */}
       <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2 lg:hidden">
-        <Logo href="/dashboard" />
+        <Logo href="/dashboard" prefetch />
         <nav aria-label="ניווט ראשי" className="flex items-center gap-4">
           <Link
             href="/settings/payout"
+            prefetch
             className="flex min-h-11 items-center text-sm text-ink-muted hover:text-ink"
           >
             אימייל תשלום
@@ -63,6 +64,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         {freelancer && !freelancer.paypal_email && (
           <Link
             href="/settings/payout"
+            prefetch
             className="mx-5 mt-2 rounded-2xl bg-amber-tint px-4 py-3 text-center text-sm font-medium text-amber hover:opacity-80 lg:mx-10 lg:mt-8"
           >
             יש להוסיף אימייל תשלום ב-PayPal לפני יצירת בקשות ←

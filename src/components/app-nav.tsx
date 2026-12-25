@@ -27,6 +27,7 @@ export function AppNav({ newRequestHref }: { newRequestHref: string }) {
         <li key={item.label}>
           <Link
             href={item.href}
+            prefetch
             aria-current={item.active ? "page" : undefined}
             className={`block rounded-full px-4 py-2.5 text-[0.9375rem] transition-colors ${
               item.active

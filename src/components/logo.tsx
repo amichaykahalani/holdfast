@@ -6,10 +6,13 @@ export function Logo({
   href = "/",
   tone = "ink",
   className = "",
+  prefetch,
 }: {
   href?: string | null;
   tone?: "ink" | "lime";
   className?: string;
+  // Full prefetch for in-app links (see AppShell); default elsewhere.
+  prefetch?: boolean;
 }) {
   const word = (
     <span
@@ -20,7 +23,7 @@ export function Logo({
     </span>
   );
   return href ? (
-    <Link href={href} aria-label="Kept — דף הבית">
+    <Link href={href} prefetch={prefetch} aria-label="Kept — דף הבית">
       {word}
     </Link>
   ) : (

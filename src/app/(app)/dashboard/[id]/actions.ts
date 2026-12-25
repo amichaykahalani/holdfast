@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -54,5 +55,7 @@ export async function markSubmitted(requestId: string, formData: FormData) {
     event_type: "submitted",
   });
 
+  // Drop prefetched copies of the dashboard so the new status shows at once.
+  revalidatePath("/dashboard", "layout");
   redirect(`/dashboard/${requestId}`);
 }

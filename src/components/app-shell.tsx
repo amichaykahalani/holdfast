@@ -32,7 +32,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar. In RTL, the first flex child sits on the right. */}
       <aside className="hidden w-60 flex-none flex-col bg-night px-5 py-8 lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <div className="px-4">
-          <Logo tone="lime" />
+          <Logo href="/dashboard" tone="lime" />
         </div>
         <nav aria-label="ניווט ראשי">
           <AppNav newRequestHref={newRequestHref} />
@@ -47,7 +47,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Phone / tablet top bar. */}
       <header className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2 lg:hidden">
-        <Logo />
+        <Logo href="/dashboard" />
         <nav aria-label="ניווט ראשי" className="flex items-center gap-4">
           <Link
             href="/settings/payout"

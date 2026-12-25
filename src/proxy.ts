@@ -16,7 +16,13 @@ export async function proxy(request: NextRequest) {
       callbackUrl.searchParams.set("code", code);
       return NextResponse.redirect(callbackUrl);
     }
-    return NextResponse.next();
+    // Anonymous visitors (the common case) get the static landing page with
+    // no Supabase call. Only when a session cookie is present do we check
+    // it, below, and send signed-in freelancers straight to their dashboard.
+    const hasSessionCookie = request.cookies
+      .getAll()
+      .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+    if (!hasSessionCookie) return NextResponse.next();
   }
 
   let response = NextResponse.next({ request });
@@ -49,6 +55,13 @@ export async function proxy(request: NextRequest) {
   const isProtected =
     request.nextUrl.pathname.startsWith("/dashboard") ||
     request.nextUrl.pathname.startsWith("/settings");
+
+  if (user && pathname === "/") {
+    const redirect = NextResponse.redirect(new URL("/dashboard", request.url));
+    // Carry over any session cookies getUser() just refreshed.
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   if (!user && isProtected) {
     const loginUrl = new URL("/login", request.url);

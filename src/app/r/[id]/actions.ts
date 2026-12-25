@@ -97,6 +97,13 @@ export async function approveRequest(
     if (result.reason === "payout_request_failed") {
       return { error: "משהו השתבש בשחרור התשלום. נסו שוב." };
     }
+    if (result.reason !== "not_eligible") {
+      // Any other release_blocked reason (payouts switched off, amount
+      // mismatch, unknown PayPal fee, …) — the approval itself is recorded.
+      return {
+        error: "האישור נקלט. שחרור התשלום ממתין לבדיקה ידנית של Kept.",
+      };
+    }
     // "not_eligible" — already handled (e.g. a double-click); fall through
     // to the redirect below so the page just reflects current status.
   }

@@ -26,6 +26,7 @@ export interface PaymentRequest {
   status: PaymentRequestStatus;
   paypal_order_id: string | null;
   paypal_payout_item_id: string | null;
+  paypal_fee_cents: number | null;
   funded_at: string | null;
   submitted_at: string | null;
   submission_note: string | null;

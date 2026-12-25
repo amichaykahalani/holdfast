@@ -1,21 +1,64 @@
 import { paypalFetch } from "@/lib/paypal/client";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { platformFeeCents } from "@/lib/fee";
+import { sendOpsAlert } from "@/lib/alerts";
+import {
+  checkRelease,
+  type PayPalOrderDetails,
+  type ReleaseBlockReason,
+} from "@/lib/release-checks";
 import type { PaymentRequest } from "@/types/payment-request";
 
 type ReleaseTrigger = "approved" | "auto_released";
+type BlockReason =
+  | "payouts_disabled"
+  | "freelancer_no_payout_email"
+  | ReleaseBlockReason;
 type ReleaseResult =
   | { ok: true }
   | {
       ok: false;
-      reason:
-        | "not_eligible"
-        | "freelancer_no_payout_email"
-        | "payout_request_failed";
+      reason: "not_eligible" | BlockReason | "payout_request_failed";
     };
 
 interface PayPalPayoutResponse {
   batch_header: { payout_batch_id: string; batch_status: string };
+}
+
+// Emergency switch: payouts are only ever sent when PAYOUTS_ENABLED is
+// exactly "true". Unset, empty, or anything else means OFF.
+export function payoutsEnabled(): boolean {
+  return process.env.PAYOUTS_ENABLED === "true";
+}
+
+// Every reason a claimed release stops short of a payout. The row stays at
+// approved/auto_released for manual follow-up (resetting it to
+// work_submitted re-runs the release); the escrow_events row is the record
+// and the email alert is the nudge.
+async function blockRelease(
+  request: PaymentRequest,
+  reason: BlockReason,
+  details: Record<string, unknown> = {},
+): Promise<ReleaseResult> {
+  const admin = createAdminClient();
+  await admin.from("escrow_events").insert({
+    payment_request_id: request.id,
+    event_type: "release_blocked",
+    metadata: { reason, ...details },
+  });
+
+  await sendOpsAlert(
+    `[Kept] release_blocked: ${reason}`,
+    [
+      `Request: ${request.id}`,
+      `Title: ${request.title}`,
+      `Amount: ${request.amount_cents} ${request.currency}`,
+      `Status: ${request.status}`,
+      `Reason: ${reason}`,
+      `Details: ${JSON.stringify(details)}`,
+    ].join("\n"),
+  );
+
+  return { ok: false, reason };
 }
 
 // Shared by the client's Approve action and the cron sweep (SPEC.md §7) —
@@ -51,6 +94,11 @@ export async function releaseFunds(
     event_type: trigger,
   });
 
+  // Checked before any PayPal call at all.
+  if (!payoutsEnabled()) {
+    return blockRelease(claimed, "payouts_disabled");
+  }
+
   const { data: freelancer } = await admin
     .from("freelancers")
     .select("paypal_email")
@@ -58,16 +106,38 @@ export async function releaseFunds(
     .single();
 
   if (!freelancer?.paypal_email) {
-    await admin.from("escrow_events").insert({
-      payment_request_id: requestId,
-      event_type: "release_blocked",
-      metadata: { reason: "freelancer_no_payout_email" },
-    });
-    return { ok: false, reason: "freelancer_no_payout_email" };
+    return blockRelease(claimed, "freelancer_no_payout_email");
   }
 
-  const feeCents = platformFeeCents(claimed.amount_cents);
-  const payoutAmount = claimed.amount_cents - feeCents;
+  // Read PayPal's own record of the payment rather than trusting the row:
+  // the capture must exist, belong to this request, and match amount_cents
+  // exactly, and its actual fee is what gets deducted (the freelancer bears
+  // PayPal's fee on the client's payment, on top of Kept's platform fee).
+  let order: PayPalOrderDetails | null = null;
+  if (claimed.paypal_order_id) {
+    try {
+      order = await paypalFetch<PayPalOrderDetails>(
+        `/v2/checkout/orders/${claimed.paypal_order_id}`,
+      );
+    } catch (err) {
+      return blockRelease(claimed, "capture_unavailable", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  const check = checkRelease(claimed, order);
+  if (!check.ok) {
+    return blockRelease(claimed, check.reason, check.details);
+  }
+
+  if (claimed.paypal_fee_cents === null) {
+    await admin
+      .from("payment_requests")
+      .update({ paypal_fee_cents: check.paypalFeeCents })
+      .eq("id", requestId)
+      .is("paypal_fee_cents", null);
+  }
 
   try {
     const payout = await paypalFetch<PayPalPayoutResponse>(
@@ -94,7 +164,7 @@ export async function releaseFunds(
               sender_item_id: requestId,
               note: "Payment released via Kept",
               amount: {
-                value: (payoutAmount / 100).toFixed(2),
+                value: (check.payoutCents / 100).toFixed(2),
                 currency: claimed.currency.toUpperCase(),
               },
             },
@@ -108,8 +178,9 @@ export async function releaseFunds(
       event_type: "payout_requested",
       metadata: {
         payout_batch_id: payout.batch_header.payout_batch_id,
-        amount_cents: payoutAmount,
-        fee_cents: feeCents,
+        amount_cents: check.payoutCents,
+        fee_cents: check.platformFeeCents,
+        paypal_fee_cents: check.paypalFeeCents,
       },
     });
 

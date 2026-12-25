@@ -12,11 +12,16 @@ export async function markSubmitted(requestId: string, formData: FormData) {
 
   if (!user) redirect("/login");
 
-  const { data: request } = await supabase
+  // payment_requests has no client write policy (migration 0006), so the
+  // update below uses the service-role client — which bypasses RLS, so
+  // ownership is checked explicitly here and again in the UPDATE's filter.
+  const admin = createAdminClient();
+  const { data: request } = await admin
     .from("payment_requests")
     .select("review_window_hours")
     .eq("id", requestId)
-    .single();
+    .eq("freelancer_id", user.id)
+    .maybeSingle();
 
   if (!request) throw new Error("הבקשה לא נמצאה.");
 
@@ -26,7 +31,7 @@ export async function markSubmitted(requestId: string, formData: FormData) {
     now.getTime() + request.review_window_hours * 3600_000,
   );
 
-  const { data: updated, error } = await supabase
+  const { data: updated, error } = await admin
     .from("payment_requests")
     .update({
       status: "work_submitted",
@@ -44,7 +49,6 @@ export async function markSubmitted(requestId: string, formData: FormData) {
     throw new Error("הבקשה אינה ממתינה כרגע למסירה.");
   }
 
-  const admin = createAdminClient();
   await admin.from("escrow_events").insert({
     payment_request_id: requestId,
     event_type: "submitted",

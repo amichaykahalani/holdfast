@@ -49,7 +49,8 @@ Only the **freelancer** has an account. The **client never registers** — they 
 - Client can flag "Dispute" — freezes timer, funds stay locked, status becomes `disputed`
 - Email notifications at each key state change
 - Platform fee: 1% of transaction amount (introductory launch rate), with a tiered minimum that scales with request size (see §7), deducted from freelancer payout, shown transparently before request creation
-- Minimum request amount: ₪20, enforced at creation
+- PayPal's processing fee on the capture is also deducted from the freelancer payout — the actual fee PayPal reports on the capture, not an estimate. PayPal's Payouts fee is *not* deducted (it's only known after the payout, via `payout_item_fee` on the webhook) — Kept absorbs it. Before payment the freelancer sees an estimate from `PAYPAL_FEE_ESTIMATE` (display only)
+- Request amount limits: minimum ₪20, maximum ₪5,000 during the pilot phase (`MIN_/MAX_REQUEST_AMOUNT_SHEKELS` in `src/lib/fee.ts`), enforced server-side at creation and in the form; the cap applies only to newly created requests
 
 ❌ Explicitly OUT of scope for v1 (do not build):
 - Multi-milestone projects
@@ -110,6 +111,7 @@ Use Postgres via Supabase.
 | status | text | one of the status machine values above |
 | paypal_order_id | text, nullable | PayPal Order id, set once capture completes |
 | paypal_payout_item_id | text, nullable | PayPal Payouts item id, set once the payout succeeds |
+| paypal_fee_cents | integer, nullable | PayPal's actual fee on the capture (`seller_receivable_breakdown.paypal_fee`), set by the `PAYMENT.CAPTURE.COMPLETED` webhook; null = not known yet |
 | funded_at | timestamptz, nullable | |
 | submitted_at | timestamptz, nullable | |
 | submission_note | text, nullable | optional link/description freelancer adds on submission |
@@ -152,8 +154,8 @@ Switched from Stripe (which doesn't support Israeli-registered platform accounts
 
 ### Payment flow
 1. On request funding: create a PayPal **Order** (`POST /v2/checkout/orders`, `intent: CAPTURE`) and redirect the client to the returned `approve` link. PayPal redirects back to our `return_url` with the order token; unlike Stripe Checkout, PayPal does **not** auto-capture — our return route explicitly calls `POST /v2/checkout/orders/{id}/capture` to actually move the client's money into the platform balance.
-2. On release (approve or auto-release): create a PayPal **Payout** (`POST /v1/payments/payouts`) to the freelancer's `paypal_email`, amount = `amount_cents - platform_fee`. **This call only returns `PENDING`** — unlike a Stripe Transfer, the real outcome is only known later via webhook (`PAYMENT.PAYOUTS-ITEM.SUCCEEDED` / `FAILED` / `RETURNED` / `UNCLAIMED`). `status` only becomes `paid_out` once the success webhook lands, not synchronously when the payout is requested.
-3. Platform fee = 1% of `amount_cents` (introductory launch rate), with a tiered minimum instead of one flat floor: under ₪100 → ₪1 minimum, ₪100–₪500 → ₪3, ₪500–₪1000 → ₪7, above ₪1000 → no minimum, just 1%. See `platformFeeCents` in `src/lib/fee.ts`. Requests below ₪20 are rejected at creation (`createPaymentRequest`).
+2. On release (approve or auto-release): create a PayPal **Payout** (`POST /v1/payments/payouts`) to the freelancer's `paypal_email`, amount = `amount_cents - platform_fee - paypal_fee_cents`. Before every payout `releaseFunds` (a) stops if `PAYOUTS_ENABLED` isn't exactly `"true"` (emergency switch, default off), and (b) re-reads the order from PayPal and checks via `checkRelease` (`src/lib/release-checks.ts`) that there is exactly one COMPLETED capture, that its `custom_id` is this request, that the captured amount/currency equals `amount_cents`/`currency`, and that PayPal's fee is known and leaves a payout > 0. Any failure → `release_blocked` event with the reason (`payouts_disabled`, `capture_unavailable`, `order_mismatch`, `amount_mismatch`, `paypal_fee_unknown`, `fees_exceed_amount`, `freelancer_no_payout_email`) plus an email alert to the operator, and the row stays at approved/auto_released for manual follow-up (reset to `work_submitted` to retry). The deducted fees are logged on the `payout_requested` event. **This call only returns `PENDING`** — unlike a Stripe Transfer, the real outcome is only known later via webhook (`PAYMENT.PAYOUTS-ITEM.SUCCEEDED` / `FAILED` / `RETURNED` / `UNCLAIMED`). `status` only becomes `paid_out` once the success webhook lands, not synchronously when the payout is requested.
+3. Platform fee = 1% of `amount_cents` (introductory launch rate), with a tiered minimum instead of one flat floor: under ₪100 → ₪1 minimum, ₪100–₪500 → ₪3, ₪500–₪1000 → ₪7, above ₪1000 → no minimum, just 1%. See `platformFeeCents` in `src/lib/fee.ts`. Requests below ₪20 or above ₪5,000 are rejected at creation (`POST /api/payment-requests`).
 
 ### Critical requirements
 - **All state transitions must be driven by PayPal webhook events** (`PAYMENT.CAPTURE.COMPLETED` for funding, `PAYMENT.PAYOUTS-ITEM.SUCCEEDED`/`FAILED`/`RETURNED` for release), not just client-side redirects. Never trust the browser alone to confirm a payment — the capture-triggering return route only moves money, it does not itself write `funded`.
@@ -221,7 +223,7 @@ Deploy to Vercel after slice 1 — do not wait until the end to go live.
 
 - All money values stored and calculated as **integer cents** — never floating point.
 - Every PayPal-related mutation must be **idempotent** and driven by webhooks, not client callbacks.
-- Row-Level Security in Supabase: freelancers can only read/write their own `payment_requests`; the public `/r/[id]` route uses a scoped read-only query (via a server action or API route, not direct client-side DB access).
+- Row-Level Security in Supabase: freelancers can only **read** their own `payment_requests` — there are no client write policies or write grants (migration 0006). Every write goes through server code (route handler / server action / webhook / `releaseFunds`) that checks the session, ownership and the status transition, then writes with the service-role client (`server-only`). `escrow_events` is server-only, read and write; the public `/r/[id]` route uses a scoped read-only query (via a server action or API route, not direct client-side DB access).
 - Use PayPal **Sandbox** + sandbox buyer accounts throughout development. Flag clearly before any switch to live credentials.
 
 ---

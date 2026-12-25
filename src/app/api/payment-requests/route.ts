@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireSameOrigin, noStore } from "@/lib/api-route-guard";
+import { MIN_REQUEST_AMOUNT_SHEKELS, MAX_REQUEST_AMOUNT_SHEKELS } from "@/lib/fee";
 import { REVIEW_WINDOW_HOURS, type ReviewWindowHours } from "@/types/payment-request";
 
 export const dynamic = "force-dynamic";
@@ -56,9 +57,17 @@ export async function POST(request: Request) {
       noStore({ status: 400 }),
     );
   }
-  if (amountShekels < 20) {
+  if (amountShekels < MIN_REQUEST_AMOUNT_SHEKELS) {
     return NextResponse.json(
-      { error: "סכום הבקשה המינימלי הוא ₪20." },
+      { error: `סכום הבקשה המינימלי הוא ₪${MIN_REQUEST_AMOUNT_SHEKELS}.` },
+      noStore({ status: 400 }),
+    );
+  }
+  if (amountShekels > MAX_REQUEST_AMOUNT_SHEKELS) {
+    return NextResponse.json(
+      {
+        error: `בשלב הזה סכום הבקשה המקסימלי הוא ₪${MAX_REQUEST_AMOUNT_SHEKELS.toLocaleString("he-IL")}.`,
+      },
       noStore({ status: 400 }),
     );
   }
@@ -71,7 +80,12 @@ export async function POST(request: Request) {
 
   const amountCents = Math.round(amountShekels * 100);
 
-  const { data: created, error } = await supabase
+  // payment_requests has no client write policy (migration 0006) — the
+  // insert goes through the service-role client, after the session check
+  // and validation above. freelancer_id and status are always set here,
+  // never taken from the request body.
+  const admin = createAdminClient();
+  const { data: created, error } = await admin
     .from("payment_requests")
     .insert({
       freelancer_id: user.id,
@@ -92,7 +106,6 @@ export async function POST(request: Request) {
   // the request. `after()` keeps the function alive (via Vercel's
   // waitUntil) until this finishes, without the client waiting on it.
   after(async () => {
-    const admin = createAdminClient();
     await admin.from("escrow_events").insert({
       payment_request_id: created.id,
       event_type: "created",

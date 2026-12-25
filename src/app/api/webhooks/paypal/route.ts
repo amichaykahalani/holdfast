@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { paypalFetch } from "@/lib/paypal/client";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { paypalFeeCentsFromCapture } from "@/lib/release-checks";
 
 // SPEC.md §7: all state transitions must be driven by provider webhook
 // events, never trusting the client-side redirect alone. PayPal signature
@@ -70,6 +71,10 @@ async function handleCaptureCompleted(resource: any) {
       status: "funded",
       funded_at: new Date().toISOString(),
       paypal_order_id: orderId,
+      // PayPal's real fee on this payment, for display. Null if the capture
+      // doesn't report it (e.g. a PENDING capture). The amount actually
+      // deducted on release comes from releaseFunds re-reading the order.
+      paypal_fee_cents: paypalFeeCentsFromCapture(resource),
     })
     .eq("id", requestId)
     .eq("status", "awaiting_payment")

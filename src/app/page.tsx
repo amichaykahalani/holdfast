@@ -23,7 +23,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 sm:px-8">
-        <Logo href={null} />
+        <Logo />
         <nav className="flex items-center gap-2 text-sm sm:gap-4">
           <Link
             href="/login"

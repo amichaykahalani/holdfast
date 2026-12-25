@@ -89,7 +89,7 @@ export function PublicRequestView({
     <div className="flex flex-1 flex-col bg-night text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 lg:max-w-6xl lg:px-10 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
         <header className="flex items-center justify-between">
-          <Logo href={null} tone="lime" />
+          <Logo tone="lime" />
           <span className="text-xs text-night-muted">מאובטח על ידי PayPal</span>
         </header>
 
